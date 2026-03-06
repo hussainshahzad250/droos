@@ -1,0 +1,29 @@
+package rules;
+
+import com.multitenant.dto.OrderRequest;
+
+rule "Apply discount for high value orders"
+    when
+        $order : OrderRequest(getAmount() > 1000)
+    then
+        $order.setDiscount(10.0);
+        $order.setDiscountReason("High value order discount");
+        System.out.println("Applied 10% discount for order amount: " + $order.getAmount());
+end
+
+rule "Apply premium customer discount"
+    when
+        $order : OrderRequest(getCustomerType() == "PREMIUM", getAmount() > 500)
+    then
+        $order.setDiscount(15.0);
+        $order.setDiscountReason("Premium customer discount");
+        System.out.println("Applied 15% discount for premium customer");
+end
+
+rule "Validate order amount"
+    when
+        $order : OrderRequest(getAmount() <= 0)
+    then
+        $order.setValid(false);
+        $order.setValidationMessage("Order amount must be greater than zero");
+end
